@@ -26,6 +26,9 @@ namespace ACQ.Math.Interpolation
         public RbfInterpolation1D(double[] x, double[] y, enRadialBasisFunction basisFunction, double scale, double smooth)
             : base(x, y, true)
         {
+            if (scale <= 0.0 || Double.IsNaN(scale) || Double.IsInfinity(scale))
+                throw new ArgumentOutOfRangeException("scale", "RBF scale must be finite and greater than zero.");
+
             m_basisFunction = RadialBasisFunction.CreateRadialBasisFunction(basisFunction);
             m_scale = scale;
 

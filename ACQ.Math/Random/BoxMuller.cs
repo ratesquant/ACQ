@@ -12,11 +12,14 @@ namespace ACQ.Math.Random
 
         public BoxMuller(IRandomGenerator rng)            
         {
+            if (rng == null)
+                throw new ArgumentNullException("rng");
+
             m_rng = rng;
         }
         public override int Next()
         {
-            return 0; //not implemented
+            return m_rng.Next();
         }
 
         public override double NextDouble()
@@ -49,6 +52,9 @@ namespace ACQ.Math.Random
 
         public void Next(double[] sample)
         {
+            if (sample == null)
+                throw new ArgumentNullException("sample");
+
             int index = 0;
 
             while (true)

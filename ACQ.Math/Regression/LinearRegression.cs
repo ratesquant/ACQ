@@ -80,8 +80,8 @@ namespace ACQ.Math.Regression
             }
             else
             {
-                A = new Linalg.Matrix(x);
-            }  
+                A = new Linalg.Matrix(x, false);
+            }
 
             compute_coefficients(A, y, w);
         }
@@ -201,7 +201,7 @@ namespace ACQ.Math.Regression
             }
             else
             {
-                A = new Linalg.Matrix(x);
+                A = new Linalg.Matrix(x, false);
             }
 
             compute_coefficients(A, y, w);

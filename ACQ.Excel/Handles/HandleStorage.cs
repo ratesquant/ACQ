@@ -181,27 +181,30 @@ namespace ACQ.Excel.Handles
 
         internal void Remove(Handle handle)
         {
-            object value;
+            if (handle == null)
+                return;
 
-            if (TryGetObject(handle.Name, out value))
+            IDisposable disposable = null;
+
+            m_lock.EnterWriteLock();
+
+            try
             {
-                m_lock.EnterWriteLock();
-
-                try
+                Handle removed;
+                if (m_storage.TryGetValue(handle.Name, out removed))
                 {
                     m_storage.Remove(handle.Name);
-
-                    IDisposable disp = value as IDisposable;
-
-                    if (disp != null)
-                    {
-                        disp.Dispose();
-                    }
+                    disposable = removed.Value as IDisposable;
                 }
-                finally
-                {
-                    m_lock.ExitWriteLock();
-                }                
+            }
+            finally
+            {
+                m_lock.ExitWriteLock();
+            }
+
+            if (disposable != null)
+            {
+                disposable.Dispose();
             }
         }
     }

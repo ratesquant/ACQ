@@ -49,6 +49,11 @@ namespace ACQ.Quant.Options
         }
         public static double Price(double forward, double strike, double time, double rate, double sigma, bool isCall)
         {
+            if (forward < 0.0 || strike < 0.0 || time < 0.0 || sigma < 0.0)
+                return Double.NaN;
+            if (time == 0.0)
+                return Exp(-rate * time) * (isCall ? Max(0.0, forward - strike) : Max(0.0, strike - forward));
+
             double K = strike;
             double F = forward;
             double t = time;

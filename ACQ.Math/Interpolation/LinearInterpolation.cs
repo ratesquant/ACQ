@@ -37,6 +37,11 @@ namespace ACQ.Math.Interpolation
 
         public override double EvalDeriv(double x)
         {
+            if (x < m_x[0] || x > m_x[m_x.Length - 1])
+            {
+                return Double.NaN;
+            }
+
             double value;
 
             int index = FindIndex(x, out value);

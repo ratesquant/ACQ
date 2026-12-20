@@ -20,12 +20,17 @@ namespace ACQ.Math.Linalg
             Utils.FillArray(m_data, value);
         }
 
-        public Vector(Vector a) : this(a.Size)
+        public Vector(Vector a) : this(a == null ? throw new ArgumentNullException("a") : a.Size)
         {
             a.m_data.CopyTo(m_data, 0);
         }
         public Vector(double[] data, bool copyData = false)            
         {
+            if (data == null)
+            {
+                throw new ArgumentNullException("data");
+            }
+
             if (copyData)
             {
                 m_data = (double[])data.Clone();
@@ -48,7 +53,7 @@ namespace ACQ.Math.Linalg
         /// <summary>Determines weather two instances are equal.</summary>
         public override bool Equals(object obj)
         {
-            return Equals(this, (Vector)obj);
+            return obj is Vector && Equals(this, (Vector)obj);
         }
 
         /// <summary>Determines weather two instances are equal.</summary>
@@ -82,7 +87,16 @@ namespace ACQ.Math.Linalg
 
         public override int GetHashCode()
         {
-            return m_data.GetHashCode();
+            unchecked
+            {
+                int hash = 17;
+                hash = (hash * 31) + m_data.Length;
+                for (int i = 0; i < m_data.Length; i++)
+                {
+                    hash = (hash * 31) + m_data[i].GetHashCode();
+                }
+                return hash;
+            }
         }
 
         internal double[] Data

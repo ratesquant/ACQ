@@ -55,6 +55,11 @@ namespace ACQ.Quant.Options
         public delegate double OptionPriceDelegate(double underlying, double strike, double time, double rate, double dividend, double sigma);
         public static double ImpliedVol(Func<double, double> opt_price, double target_price)
         {
+            if (opt_price == null)
+                throw new ArgumentNullException("opt_price");
+            if (Double.IsNaN(target_price) || Double.IsInfinity(target_price))
+                return Double.NaN;
+
             double min_sigma = 1e-15;
             double max_sigma = 1;
             const double sigma_limit = 1e6;
@@ -86,6 +91,11 @@ namespace ACQ.Quant.Options
         
         public static double NumericalGreeks(OptionPriceDelegate price, enOptionGreeks greek, double underlying, double strike, double time, double rate, double dividend, double sigma)
         {
+            if (price == null)
+                throw new ArgumentNullException("price");
+            if (underlying < 0.0 || strike < 0.0 || time < 0.0 || sigma < 0.0)
+                return Double.NaN;
+
             const double dx = 1e-3; //shifts to compute numeric greeks
             
             double value = Double.NaN;
@@ -114,16 +124,19 @@ namespace ACQ.Quant.Options
                     value = (price(S, K, t, r, q, sigma_up) - price(S, K, t, r, q, sigma_dn)) / (sigma_up - sigma_dn);
                     break;
                 case enOptionGreeks.Vomma:
-                    value = (price(S, K, t, r, q, sigma + dx) + price(S, K, t, r, q, sigma - dx) - 2 * price(S, K, t, r, q, sigma)) / (dx * dx); ;
+                    double sigma_vomma_dn = System.Math.Max(0.0, sigma - dx);
+                    value = (price(S, K, t, r, q, sigma + dx) + price(S, K, t, r, q, sigma_vomma_dn) - 2 * price(S, K, t, r, q, sigma)) / (dx * dx); ;
                     break;
                 case enOptionGreeks.Rho:
                     value = (price(S, K, t, r + dx, q, sigma) - price(S, K, t, r - dx, q, sigma)) / (2 * dx);
                     break;
                 case enOptionGreeks.Theta:
+                    if (t == 0.0)
+                        return Double.NaN;
                     double dt = System.Math.Min(dx, t);
                     value = (price(S, K, t - dt, r, q, sigma) - price(S, K, t, r, q, sigma)) / (dt);
                     break;
-                case enOptionGreeks.Vanna:                    
+                case enOptionGreeks.Vanna:
                     value = (price(S+dx, K, t, r, q, sigma+dx) - price(S+dx, K, t, r, q, sigma-dx) - price(S - dx, K, t, r, q, sigma + dx) + price(S - dx, K, t, r, q, sigma - dx)) / (4 * dx * dx);
                     break;
 

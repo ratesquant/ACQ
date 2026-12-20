@@ -929,7 +929,10 @@ namespace ACQ.Math
         {
             double x, y, z, y2, x0, x1;
             int code;
-            
+
+            if (Double.IsNaN(y0))
+                return Double.NaN;
+
             if(y0 <= 0.0 )
             {                
                 return Double.NegativeInfinity;
@@ -1152,8 +1155,12 @@ namespace ACQ.Math
             double a, b, t, x, xc, w, y;
             int flag;
 
-            if( aa <= 0.0 || bb <= 0.0 )
-                return( 0.0 );
+            if (Double.IsNaN(aa) || Double.IsNaN(bb) || Double.IsNaN(xx) ||
+                aa <= 0.0 || bb <= 0.0)
+                return Double.NaN;
+
+            if (xx < 0.0 || xx > 1.0)
+                return Double.NaN;
 
             if( (xx <= 0.0) || ( xx >= 1.0) )
             {

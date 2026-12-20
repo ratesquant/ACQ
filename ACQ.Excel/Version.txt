@@ -31,5 +31,7 @@ v1.50 ():
    1. acq_binomtest - Binomial proportion confidence interval (Wilson - method)
    2. acq_metric_auc,  acq_metric_gini, acq_metric_ks, acq_metric_logloss; Compute AUC - Area Under ROC Curve, Gini coefficient (2*AUC -1), Kolmogorov-Smirnov and logloss metrics
    3. acq_options_sabr_blackvol, acq_options_sabr_normvol - SABR Hagan approximation formulas
+v1.60 (2026-12-19):
+used GitHub copilot to fix small bugs in the code and add unit tests.
 
      

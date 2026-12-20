@@ -22,7 +22,16 @@ namespace ACQ.Math.Regression
         /// <param name="y"></param>
         public Lars(double[,] x, double[] y)
         {
-            bool lasso = false;            
+            if (x == null)
+                throw new ArgumentNullException("x");
+            if (y == null)
+                throw new ArgumentNullException("y");
+            if (x.GetLength(0) != y.Length)
+                throw new ArgumentException("x and y must have the same number of observations.", "y");
+            if (x.GetLength(0) < 2 || x.GetLength(1) < 1)
+                throw new ArgumentException("LARS requires at least two observations and one variable.", "x");
+
+            bool lasso = false;
 
             int n = x.GetLength(0);  //number of observations 
             int p = x.GetLength(1); //number of variables 
@@ -102,15 +111,15 @@ namespace ACQ.Math.Regression
 
                 int vars = a_set.Count;
 
+                int[] active_indices = a_set.ToArray();
                 double[] s = new double[vars];
 
-                foreach (int i in a_set)
+                for (int i = 0; i < vars; i++)
                 {
-                    s[i] = ACQ.Math.Utils.Sign(c[i]);
+                    s[i] = ACQ.Math.Utils.Sign(c[active_indices[i]]);
                 }
 
                 //compute partical Gram matrix, Gram = X(active_columns)' * X(active_columns)
-                int[] active_indices = a_set.ToArray();
                 Linalg.Matrix gram = full_gram.Submatrix(active_indices, active_indices);
                 Linalg.CholeskyDecomposition gram_chol = new Linalg.CholeskyDecomposition(gram);
                 Linalg.Matrix inv_gram = gram_chol.Solve(s);
@@ -124,6 +133,11 @@ namespace ACQ.Math.Regression
                 {
                     w[i] = s[i] * inv_gram[i, 0];
                     norm += w[i];
+                }
+
+                if (norm <= 0.0 || Double.IsNaN(norm) || Double.IsInfinity(norm))
+                {
+                    break;
                 }
 
                 double scale = 1.0 / System.Math.Sqrt(norm);

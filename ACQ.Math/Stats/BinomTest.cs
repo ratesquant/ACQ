@@ -27,6 +27,11 @@ namespace ACQ.Math.Stats
         /// <returns></returns>
         public static Tuple<double, double> ConfidenceInterval(int x, int n, double conf_level = 0.95, enBinomialConfidenceMethod method = enBinomialConfidenceMethod.Wilson)
         {
+            if (n <= 0 || x < 0 || x > n)
+                throw new ArgumentOutOfRangeException("x", "Successes must satisfy 0 <= x <= n and n must be positive.");
+            if (conf_level <= 0.0 || conf_level >= 1.0 || Double.IsNaN(conf_level))
+                throw new ArgumentOutOfRangeException("conf_level", "Confidence level must be strictly between 0 and 1.");
+
             double p = (double) x / n;
             double alpha = 1 - conf_level;
             double z = ACQ.Math.Special.InverseNormalCdf(1 - 0.5 * alpha);

@@ -101,6 +101,9 @@ namespace ACQ.Math
         /// <param name="a"></param>
         public static void Insertion<T>(T[] a) where T : IComparable<T>
         {
+            if (a == null)
+                throw new ArgumentNullException("a");
+
             int n = a.Length;
             int j;
             T temp;
@@ -122,6 +125,9 @@ namespace ACQ.Math
 
         public static void Selection<T>(T[] a) where T : IComparable<T>
         {
+            if (a == null)
+                throw new ArgumentNullException("a");
+
             int min_index;
             int n = a.Length;
 
@@ -179,6 +185,9 @@ namespace ACQ.Math
         #region MergeSort
         public static void Merge<T>(T[] a) where T : IComparable<T>
         {
+            if (a == null)
+                throw new ArgumentNullException("a");
+
             MergeSort(a, 0, a.Length - 1);
         }
         private static void MergeSort<T>(T[] a, int left, int right) where T : IComparable<T>
@@ -226,6 +235,11 @@ namespace ACQ.Math
         #region HeapSort
         public static void Heap<T>(T[] a) where T : IComparable<T>
         {
+            if (a == null)
+                throw new ArgumentNullException("a");
+            if (a.Length < 2)
+                return;
+
             int n = a.Length;
             T temp;
 
@@ -378,7 +392,10 @@ namespace ACQ.Math
         #region QuickerSort (uses left element as pivot)
         public static void Quicker<T>(T[] a) where T : IComparable<T>
         {
-            QuickSort(a, 0, a.Length - 1);
+            if (a == null)
+                throw new ArgumentNullException("a");
+
+            QuickerSort(a, 0, a.Length - 1);
         }
 
         private static void QuickerSort<T>(T[] a, int i, int j) where T : IComparable<T>
@@ -426,7 +443,12 @@ namespace ACQ.Math
         /// <param name="k"></param>
         public static void Psort<T>(T[] x, int k) where T : IComparable<T>
         {
-            psort(x, 0, x.Length - 1, k); //dont check range for k here, let c# take care of this 
+            if (x == null)
+                throw new ArgumentNullException("x");
+            if (k < 0 || k >= x.Length)
+                throw new ArgumentOutOfRangeException("k");
+
+            psort(x, 0, x.Length - 1, k);
         }
 
         private static void psort<T>(T[] x, int lo, int hi, int k) where T : IComparable<T>

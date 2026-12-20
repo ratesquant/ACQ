@@ -10,7 +10,7 @@ namespace ACQ.Math
         public static bool is_prime(int n)
         {
             bool result = true;
-            if (n == 0 || n == 1) //not primes
+            if (n < 2) //not primes
             {
                 result = false;
             }

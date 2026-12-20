@@ -112,7 +112,7 @@ namespace ACQ.Quant.Options
         {
             double price = Double.NaN;
 
-            if (sabr_params.isValid)
+            if (sabr_params != null && sabr_params.isValid)
             {
                 if (useNormalApprox)
                 {
@@ -131,7 +131,12 @@ namespace ACQ.Quant.Options
 
         public static double BlackVol(double forward, double strike, double time, SABRParams sabr_params)
         {
-            if (!sabr_params.isValid)
+            if (sabr_params == null || !sabr_params.isValid)
+            {
+                return Double.NaN;
+            }
+            if (forward <= 0.0 || strike <= 0.0 || time < 0.0 ||
+                Double.IsNaN(forward) || Double.IsNaN(strike) || Double.IsNaN(time))
             {
                 return Double.NaN;
             }
@@ -181,7 +186,12 @@ namespace ACQ.Quant.Options
 
         public static double NormalVol(double forward, double strike, double time, SABRParams sabr_params)
         {
-            if (!sabr_params.isValid)
+            if (sabr_params == null || !sabr_params.isValid)
+            {
+                return Double.NaN;
+            }
+            if (forward <= 0.0 || strike <= 0.0 || time < 0.0 ||
+                Double.IsNaN(forward) || Double.IsNaN(strike) || Double.IsNaN(time))
             {
                 return Double.NaN;
             }

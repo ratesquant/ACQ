@@ -49,7 +49,11 @@ namespace ACQ.Math.Interpolation
                 for (int i = 0; i < m_invscale.Length; i++)
                 {
                     if (i < scale.Length)
+                    {
+                        if (scale[i] <= 0.0 || Double.IsNaN(scale[i]) || Double.IsInfinity(scale[i]))
+                            throw new ArgumentOutOfRangeException("scale", "RBF scale values must be finite and greater than zero.");
                         m_invscale[i] = 1.0 / scale[i];
+                    }
                     else
                         m_invscale[i] = 1.0;
                 }

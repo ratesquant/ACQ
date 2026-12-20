@@ -71,6 +71,9 @@ namespace ACQ.Excel.Handles
 
         public HandleAsync(HandleStorage storage, string tag, Task<object> valueAsync) : base(storage, tag, null)
         {
+            if (valueAsync == null)
+                throw new ArgumentNullException("valueAsync");
+
             m_valueAsync = valueAsync;
             valueAsync.ContinueWith(ProcessResult);
         }

@@ -26,6 +26,20 @@ namespace ACQ.Quant.Options
         /// <returns></returns>
         public static double Price(double spot, double strike, double time, double rate, double dividend, double sigma, bool isCall, int time_steps = 1024)
         {
+            if (time < 0.0 || Double.IsNaN(time) || Double.IsInfinity(time))
+                throw new ArgumentOutOfRangeException("time", "Time must be finite and non-negative.");
+            if (sigma < 0.0 || Double.IsNaN(sigma) || Double.IsInfinity(sigma))
+                throw new ArgumentOutOfRangeException("sigma", "Volatility must be finite and non-negative.");
+            if (time_steps < 1)
+                throw new ArgumentOutOfRangeException("time_steps", "Time steps must be at least 1.");
+            if (time == 0.0)
+                return isCall ? Max(0.0, spot - strike) : Max(0.0, strike - spot);
+            if (sigma == 0.0)
+            {
+                double deterministic = spot * Exp((rate - dividend) * time);
+                return isCall ? Max(0.0, deterministic - strike) : Max(0.0, strike - deterministic);
+            }
+
             double r = rate;
             double q = dividend;
             double S = spot;

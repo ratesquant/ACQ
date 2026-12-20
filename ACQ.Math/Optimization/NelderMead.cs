@@ -25,6 +25,22 @@ namespace ACQ.Math.Optimization
 				return m_result;
 			}
 		}
+
+		public int Iterations
+		{
+			get
+			{
+				return m_iterations;
+			}
+		}
+
+		public double ObjectiveValue
+		{
+			get
+			{
+				return m_objective_value;
+			}
+		}
 	}
 
 	public class IterationEventArgs
@@ -49,8 +65,8 @@ namespace ACQ.Math.Optimization
 	/// https://en.wikipedia.org/wiki/Nelder%E2%80%93Mead_method
 	/// https://github.com/scipy/scipy/blob/main/scipy/optimize/_optimize.py
 	/// </summary>
-	public class NelderMead
-    {
+	public class NelderMead : OptimizationBase
+	{
 		bool m_adaptive = false;
 		double m_fatol = 1e-8;
 		double m_xatol = 1e-4;
@@ -76,7 +92,7 @@ namespace ACQ.Math.Optimization
 
 		public NelderMead(bool adaptive = false)
 		{
-			m_adaptive = adaptive;			
+			m_adaptive = adaptive;
 		}
 
 		private double MaxSimplexSize(double[][] simplex, int from_index, int n, int dim)
@@ -104,6 +120,13 @@ namespace ACQ.Math.Optimization
 
 		public OptimizationResult FindMinimum(double[] x0, ObjectiveFunction obj)
 		{
+			if (x0 == null)
+				throw new ArgumentNullException("x0");
+			if (obj == null)
+				throw new ArgumentNullException("obj");
+			if (x0.Length == 0)
+				throw new ArgumentException("The starting point must contain at least one dimension.", "x0");
+
 			int N = x0.Length;
 
 			if (m_adaptive)
@@ -118,6 +141,9 @@ namespace ACQ.Math.Optimization
 			double[][] simplex = null;
 
 			int maxiter = N * m_maxItPerDim;
+			MaximumIterations = maxiter;
+			IterationCount = 0;
+			EvaluationCount = N + 1;
 
 			double nonzdelt = 0.05;
 			double zdelt = 0.00025;
@@ -305,12 +331,20 @@ namespace ACQ.Math.Optimization
 				}
 			}
 
+			IterationCount = iter;
 			return new OptimizationResult(iter, simplex[indices[0]], fsim[0]);
 
 		}
 
 		public double[] FindMinimumEx(double[] x0, ObjectiveFunction obj)
 		{
+			if (x0 == null)
+				throw new ArgumentNullException("x0");
+			if (obj == null)
+				throw new ArgumentNullException("obj");
+			if (x0.Length == 0)
+				throw new ArgumentException("The starting point must contain at least one dimension.", "x0");
+
 			int N = x0.Length;
 
 			double alpha, gamma, rho, sigma; //α, β, γ , δ
@@ -485,7 +519,7 @@ namespace ACQ.Math.Optimization
 
 			}
 
-			return simplex[0];
+			return simplex[indices[0]];
 
 		}
 	}

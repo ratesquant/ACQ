@@ -122,6 +122,11 @@ namespace ACQ.Math.Roots
             m_ConvTest = ConvergenceTest.Delta;
         }
 
+        protected static double Midpoint(double left, double right)
+        {
+            return 0.5 * left + 0.5 * right;
+        }
+
         protected bool CheckConvergence(double f, double xl, double xu, double x1, double x0)
         {
             //check these first to avoid round-off error problems
@@ -131,7 +136,7 @@ namespace ACQ.Math.Roots
             {
                 case ConvergenceTest.Interval: return (Abs(xl - xu) < m_dAbsTol + m_dRelTol * Min(Abs(xl), Abs(xu)));
                 case ConvergenceTest.Residual: return (Abs(f) < m_dAbsTol);
-                case ConvergenceTest.Delta: return (Abs(x1 - x0) < m_dAbsTol + m_dRelTol * Abs(xl));
+                case ConvergenceTest.Delta: return (Abs(x1 - x0) < m_dAbsTol + m_dRelTol * Abs(x1));
                 default: return (Abs(f) < m_dAbsTol);
             }            
         }
@@ -168,7 +173,7 @@ namespace ACQ.Math.Roots
             if (f_lo == 0.0) return new IterationResults(nIteration, x_lo, x_lo, x_lo, f_lo);
             if (f_up == 0.0) return new IterationResults(nIteration, x_up, x_up, x_up, f_up);
 
-            root = 0.5 * (x_lo + x_up);
+            root = Midpoint(x_lo, x_up);
             do
             {
                 nIteration++;                
@@ -188,7 +193,7 @@ namespace ACQ.Math.Roots
                     x_lo = x_mid;
                     f_lo = f_mid;
                 }
-                root = 0.5 * (x_lo + x_up);
+                root = Midpoint(x_lo, x_up);
 
             } while (nIteration < m_nMaxIt && !CheckConvergence(f_mid, x_lo, x_up, root, x_mid));
 
@@ -262,181 +267,88 @@ namespace ACQ.Math.Roots
 
         public override IterationResults Solve(obj_function funct, double x_lower, double x_upper)
         {
+            if (funct == null)
+                throw new ArgumentNullException("funct");
+
             int nIteration = 0;
-            double root, prev_root;
-            double f_lo, f_up;
-            double x_lo, x_up;
+            double left = x_lower;
+            double right = x_upper;
+            double fLeft = funct(left);
+            double fRight = funct(right);
 
-            double  a,  b,  c;
-            double fa, fb, fc;
-            double d, e;
-            double tol, m;
-
-            x_lo = x_lower;
-            x_up = x_upper;
-
-            f_lo = funct(x_lo);
-            f_up = funct(x_up);
-
-            if ((f_lo < 0.0 && f_up < 0.0) || (f_lo > 0.0 && f_up > 0.0))
-            {
+            if (Double.IsNaN(fLeft) || Double.IsNaN(fRight))
+                throw new ArgumentException("Brent: function values must not be NaN");
+            if ((fLeft < 0.0 && fRight < 0.0) || (fLeft > 0.0 && fRight > 0.0))
                 throw new Exception("Brent: root is not bracketed");
+
+            if (fLeft == 0.0)
+                return new IterationResults(nIteration, left, left, left, fLeft);
+            if (fRight == 0.0)
+                return new IterationResults(nIteration, right, right, right, fRight);
+
+            double best = left;
+            double fBest = fLeft;
+            if (Abs(fRight) < Abs(fLeft))
+            {
+                best = right;
+                fBest = fRight;
             }
 
-            if (f_lo == 0.0) return new IterationResults(nIteration, x_lo, x_lo, x_lo, f_lo);
-            if (f_up == 0.0) return new IterationResults(nIteration, x_up, x_up, x_up, f_up);
-
-            a  = x_lo;
-            fa = f_lo;
-
-            b = x_up;
-            fb = f_up;
-
-            c = x_up;
-            fc = f_up;
-
-            d = x_up - x_lo;
-            e = x_up - x_lo;
-
-            root = 0.5 * (x_lo + x_up); 
             do
             {
                 nIteration++;
 
-                int ac_equal = 0;
-
-                //Insure that b is the best result so far, a is the previous
-                //value of b, and c is on the opposite of the zero from b.
-                if ((fb < 0 && fc < 0) || (fb > 0 && fc > 0))
+                double candidate;
+                if (fLeft != fRight)
                 {
-                    ac_equal = 1;
-                    c = a;
-                    fc = fa;
-                    d = e = b - a;                    
-                }
-
-                if (Abs(fc) <Abs(fb))
-                {
-                    ac_equal = 1;
-                    a = b;
-                    b = c;
-                    c = a;
-                    fa = fb;
-                    fb = fc;
-                    fc = fa;
-                }
-
-                tol = 2.0 * Const.epsilon * Max(1.0, Abs(b));
-                m = 0.5 * (c - b);
-
-                if (fb == 0)
-                {
-                    return new IterationResults(nIteration, b, b, b, fb);
-                }
-
-                if (Abs(m) <= tol)
-                {
-                    root = b;
-
-                    if (b < c)
-                    {
-                        x_lo = b;
-                        x_up = c;
-                    }
-                    else
-                    {
-                        x_lo = c;
-                        x_up = b;
-                    }
-                    return new IterationResults(nIteration, x_lo, x_up, root, fb);
-                }
-
-                // use bisection
-                if (Abs(e) < tol || Abs(fa) <= Abs(fb))
-                {
-                    d = m;             
-                    e = m;
+                    candidate = (left * fRight - right * fLeft) / (fRight - fLeft);
                 }
                 else
                 {
-                    // use inverse quadratic interpolation 
-                    double p, q, r;   
-                    double s = fb / fa;
-
-                    if (ac_equal==1)
-                    {
-                        p = 2 * m * s;
-                        q = 1 - s;
-                    }
-                    else
-                    {
-                        q = fa / fc;
-                        r = fb / fc;
-                        p = s * (2 * m * q * (q - r) - (b - a) * (r - 1));
-                        q = (q - 1) * (r - 1) * (s - 1);
-                    }
-
-                    if (p > 0)
-                    {
-                        q = -q;
-                    }
-                    else
-                    {
-                        p = -p;
-                    }
-
-                    if (2 * p < Min(3 * m * q - Abs(tol * q), Abs(e * q)))
-                    {
-                        // interpolation
-                        e = d;
-                        d = p / q;
-                    }
-                    else
-                    {
-                        // interpolation failed, use bisection
-
-                        d = m;
-                        e = m;
-                    }
+                    candidate = Midpoint(left, right);
                 }
 
-                a = b;
-                fa = fb;
-
-                if (Abs(d) > tol)
+                double tol = m_dAbsTol + m_dRelTol * Abs(candidate);
+                double minCandidate = left + 0.1 * (right - left);
+                double maxCandidate = right - 0.1 * (right - left);
+                if (candidate <= left || candidate >= right ||
+                    candidate < minCandidate || candidate > maxCandidate)
                 {
-                    b += d;
+                    candidate = Midpoint(left, right);
+                }
+
+                double fCandidate = funct(candidate);
+                if (Abs(fCandidate) < Abs(fBest))
+                {
+                    best = candidate;
+                    fBest = fCandidate;
+                }
+
+                if (fCandidate == 0.0)
+                {
+                    return new IterationResults(nIteration, candidate, candidate, candidate, fCandidate);
+                }
+
+                if ((fLeft < 0.0 && fCandidate < 0.0) || (fLeft > 0.0 && fCandidate > 0.0))
+                {
+                    left = candidate;
+                    fLeft = fCandidate;
                 }
                 else
                 {
-                    b += (m > 0 ? +tol : -tol);
+                    right = candidate;
+                    fRight = fCandidate;
                 }
 
-                fb = funct(b);
-
-                // Update the best estimate of the root and bounds on each iteration
-                prev_root = root;
-                root = b;
-
-                if ((fb < 0 && fc < 0) || (fb > 0 && fc > 0))
+                double bracketWidth = Abs(right - left);
+                if (fBest == 0.0 || bracketWidth <= tol || Abs(fBest) <= m_dAbsTol)
                 {
-                    c = a;
+                    return new IterationResults(nIteration, left, right, best, fBest);
                 }
 
-                if (b < c)
-                {
-                    x_lo = b;
-                    x_up = c;
-                }
-                else
-                {
-                    x_lo = c;
-                    x_up = b;
-                }
+            } while (nIteration < m_nMaxIt);
 
-            } while (nIteration < m_nMaxIt && !CheckConvergence(fb, x_lo, x_up, root, prev_root));
-
-            return new IterationResults(nIteration, x_lo, x_up, root, fb);
+            return new IterationResults(nIteration, left, right, best, fBest);
         }
     }
     
@@ -454,8 +366,14 @@ namespace ACQ.Math.Roots
             double x, x_new;
             double f, df, df_new, f_new;
 
+            if (funct == null)
+                throw new ArgumentNullException("funct");
+
             x_lo = x_lower;
             x_up = x_upper;
+
+            if (x_lo == x_up)
+                throw new ArgumentException("Secant: endpoints must be distinct", "x_lower");
 
             f_lo = funct(x_lo);
             f_up = funct(x_up);
@@ -483,6 +401,12 @@ namespace ACQ.Math.Roots
                 x_new = x - (f / df);
 
                 f_new = funct(x_new);
+                if (x_new == x)
+                {
+                    if (x_new < x_lo) x_lo = x_new;
+                    else if (x_new > x_up) x_up = x_new;
+                    return new IterationResults(nIteration, x_lo, x_up, x_new, f_new);
+                }
                 df_new = (f_new - f) / (x_new - x);
 
                 root = x_new;
@@ -524,6 +448,9 @@ namespace ACQ.Math.Roots
             double s, x_new, f_new;
 
 
+            if (funct == null)
+                throw new ArgumentNullException("funct");
+
             x_lo = x_lower;
             x_up = x_upper;
 
@@ -542,10 +469,16 @@ namespace ACQ.Math.Roots
             {
                 nIteration++;
 
-                x_mid = 0.5 * (x_lo + x_up);
+                x_mid = Midpoint(x_lo, x_up);
                 f_mid = funct(x_mid);
 
-                s = Sqrt(f_mid * f_mid - f_lo * f_up);
+                double discriminant = f_mid * f_mid - f_lo * f_up;
+                if (Double.IsNaN(discriminant) || discriminant < 0.0)
+                {
+                    throw new InvalidOperationException("Ridders: invalid interpolation discriminant");
+                }
+
+                s = Sqrt(discriminant);
 
                 if (s == 0.0) return new IterationResults(nIteration, x_lo, x_up, x_mid, f_mid);
 
@@ -598,8 +531,14 @@ namespace ACQ.Math.Roots
             double x, x_new, x_prev;
             double f, df, df_new, f_new;
 
+            if (funct == null)
+                throw new ArgumentNullException("funct");
+
             x_lo = x_lower;
             x_up = x_upper;
+
+            if (x_lo == x_up)
+                throw new ArgumentException("Steffenson: endpoints must be distinct", "x_lower");
 
             f_lo = funct(x_lo);
             f_up = funct(x_up);
@@ -630,6 +569,12 @@ namespace ACQ.Math.Roots
                 x_new = x - (f / df);
 
                 f_new = funct(x_new);
+                if (x_new == x)
+                {
+                    if (x_new < x_lo) x_lo = x_new;
+                    else if (x_new > x_up) x_up = x_new;
+                    return new IterationResults(nIteration, x_lo, x_up, x_new, f_new);
+                }
                 df_new = (f_new - f) / (x_new - x);
 
                 if (nIteration < 3)
@@ -645,7 +590,10 @@ namespace ACQ.Math.Roots
                         root = x_prev - u * u / v;  // accelerated value 
 
                     f_new = funct(root);
-                    df_new = (f_new - f) / (root - x_new);
+                    if (root != x)
+                    {
+                        df_new = (f_new - f) / (root - x);
+                    }
                 }
 
                 f = f_new;

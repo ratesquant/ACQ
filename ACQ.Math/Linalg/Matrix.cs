@@ -22,8 +22,13 @@ namespace ACQ.Math.Linalg
             m_data = new double[rows, columns];     
         }
 
-        public Matrix(Matrix A) : this(A.Rows, A.Columns)
+        public Matrix(Matrix A)
         {
+            if (A == null)
+            {
+                throw new ArgumentNullException("A");
+            }
+
             m_data = (double[,])A.m_data.Clone();
         }
 
@@ -69,6 +74,11 @@ namespace ACQ.Math.Linalg
 
         public Matrix(double[,] data, bool copy = true)
         {
+            if (data == null)
+            {
+                throw new ArgumentNullException("data");
+            }
+
             if (copy)
             {
                 m_data = (double[,])data.Clone();
@@ -79,7 +89,8 @@ namespace ACQ.Math.Linalg
         }
 
         public Matrix(double[] data, bool isRow = true)
-            : this(isRow ? 1 : data.Length, isRow ? data.Length : 1)
+            : this(isRow ? 1 : (data == null ? throw new ArgumentNullException("data") : data.Length),
+                   isRow ? (data == null ? throw new ArgumentNullException("data") : data.Length) : 1)
         {
             if (isRow)
             {
@@ -261,7 +272,7 @@ namespace ACQ.Math.Linalg
         /// <summary>Determines weather two instances are equal.</summary>
         public override bool Equals(object obj)
         {
-            return Equals(this, (Matrix)obj);
+            return obj is Matrix && Equals(this, (Matrix)obj);
         }
 
         /// <summary>Determines weather two instances are equal.</summary>
@@ -298,7 +309,20 @@ namespace ACQ.Math.Linalg
 
         public override int GetHashCode()
         {
-            return m_data.GetHashCode();
+            unchecked
+            {
+                int hash = 17;
+                hash = (hash * 31) + rows;
+                hash = (hash * 31) + cols;
+                for (int i = 0; i < rows; i++)
+                {
+                    for (int j = 0; j < cols; j++)
+                    {
+                        hash = (hash * 31) + m_data[i, j].GetHashCode();
+                    }
+                }
+                return hash;
+            }
         }
 
         internal double[,] Data
@@ -347,7 +371,7 @@ namespace ACQ.Math.Linalg
                     {
                         for (int j = 0; j <= i; j++)
                         {
-                            if (m_data[i, j] != m_data[i, j])
+                            if (m_data[i, j] != m_data[j, i])
                             {
                                 return false;
                             }

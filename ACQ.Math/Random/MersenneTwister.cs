@@ -91,6 +91,11 @@ namespace ACQ.Math.Random
 
         public MersenneTwister(uint[] seed)
         {
+            if (seed == null)
+                throw new ArgumentNullException("seed");
+            if (seed.Length == 0)
+                throw new ArgumentException("The seed array cannot be empty.", "seed");
+
             init_by_array(seed); //{0x123U, 0x234U, 0x345U, 0x456U}
         }
 
@@ -101,12 +106,13 @@ namespace ACQ.Math.Random
 
         public override int Next()
         {
-            int value = genrand_int31();
+            int value;
+            do
+            {
+                value = genrand_int31();
+            } while (value == 0x7fffffff); // to make it consistent with System.Random
 
-            if (value == 0x7fffffff) // to make it consistent with System.Random
-                return Next();
-            else
-                return value;
+            return value;
         }
 
         /// <summary>

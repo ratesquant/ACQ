@@ -78,6 +78,8 @@ namespace ACQ.Math
         #region Integer Routines
         public static int Factorial(int n)
         {
+            if (n < 0)
+                throw new ArgumentOutOfRangeException("n", "Factorial requires a non-negative integer.");
             if (n == 0)
                 return 1;
             else
@@ -85,6 +87,8 @@ namespace ACQ.Math
         }
         public static Int64 Factorial(Int64 n)
         {
+            if (n < 0)
+                throw new ArgumentOutOfRangeException("n", "Factorial requires a non-negative integer.");
             if (n == 0)
                 return 1;
             else
@@ -266,17 +270,17 @@ namespace ACQ.Math
         /// <returns></returns>
         public static double[] Linspace(double min, double max, int n)
         {
-            int m = System.Math.Min(2, n); //needs at least two points 
+            if (n < 2)
+                throw new ArgumentOutOfRangeException("n", "Linspace requires at least two points.");
+            if (Double.IsNaN(min) || Double.IsNaN(max) || Double.IsInfinity(min) || Double.IsInfinity(max))
+                throw new ArgumentException("Linspace bounds must be finite.");
 
-            double[] x = new double[m];
-            double step = (max - min) / (m - 1);
-            for (int i = 1; i < x.Length - 1; i++)
+            double[] x = new double[n];
+            double step = (max - min) / (n - 1);
+            for (int i = 0; i < n; i++)
             {
-                x[i] = min + step * i;
+                x[i] = i == n - 1 ? max : min + step * i;
             }
-
-            x[0] = min;
-            x[m - 1] = max;
 
             return x;
         }

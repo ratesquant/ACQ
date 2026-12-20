@@ -23,15 +23,15 @@ namespace ACQ.Math.Interpolation
         {
             m_periodic = periodic;
             compute_coefficients(m_x, m_y, m_periodic, out m_c);
-
-            if (m_periodic == true)
-            {
-                throw new NotImplementedException("Priodic boundary conditions are not implemented (yet) in cubic interpolation");
-            }
         }
 
         public override double Eval(double x)
         {  
+            if (m_periodic)
+            {
+                x = WrapPeriodicCoordinate(x);
+            }
+
             double value;
 
             int index = FindIndex(x, out value);
@@ -57,6 +57,11 @@ namespace ACQ.Math.Interpolation
 
         public override double EvalDeriv(double x)
         {
+            if (m_periodic)
+            {
+                x = WrapPeriodicCoordinate(x);
+            }
+
             double value;
 
             int index = FindIndex(x, out value);
@@ -86,6 +91,12 @@ namespace ACQ.Math.Interpolation
             int n = x.Length;
 
             c = new double[n];
+
+            if (periodic)
+            {
+                ComputePeriodicCoefficients(x, y, c);
+                return;
+            }
 
             //there are n-2 equations, that can be written as symmetric tri-diagonal matrix 
             //2 equations at the boundary are given by natural conditions 
@@ -135,12 +146,105 @@ namespace ACQ.Math.Interpolation
                 c[i] = g[i] - c[i + 1] * c[i];
             }
         }
+
+        private double WrapPeriodicCoordinate(double x)
+        {
+            double min = m_x[0];
+            double max = m_x[m_x.Length - 1];
+
+            if (x >= min && x <= max)
+            {
+                return x;
+            }
+
+            double period = max - min;
+            if (period <= 0.0)
+            {
+                return min;
+            }
+
+            double wrapped = min + ((x - min) - System.Math.Floor((x - min) / period) * period);
+            if (wrapped == max)
+            {
+                wrapped = min;
+            }
+            return wrapped;
+        }
+
+        private static void ComputePeriodicCoefficients(double[] x, double[] y, double[] c)
+        {
+            int n = x.Length;
+
+            if (n == 2)
+            {
+                c[0] = (y[1] - y[0]) / (x[1] - x[0]);
+                c[1] = c[0];
+                return;
+            }
+
+            int count = n - 1;
+            Linalg.Matrix A = new Linalg.Matrix(count, count);
+            Linalg.Matrix rhs = new Linalg.Matrix(count, 1);
+
+            for (int i = 0; i < count; i++)
+            {
+                int leftIndex = i == 0 ? count - 1 : i - 1;
+                int rightIndex = i == count - 1 ? 0 : i + 1;
+
+                double hLeft = x[i] - x[leftIndex];
+                double hRight = x[rightIndex] - x[i];
+
+                if (i == 0)
+                {
+                    hLeft = x[count] - x[count - 1];
+                }
+                else if (i == count - 1)
+                {
+                    hRight = x[count] - x[count - 1];
+                }
+
+                double dyLeft = (y[i] - y[leftIndex]) / hLeft;
+                double dyRight = (y[rightIndex] - y[i]) / hRight;
+
+                if (i == 0)
+                {
+                    hLeft = x[count] - x[count - 1];
+                    dyLeft = (y[0] - y[count - 1]) / hLeft;
+                }
+                else
+                {
+                    hLeft = x[i] - x[i - 1];
+                }
+
+                if (i == count - 1)
+                {
+                    hRight = x[count] - x[count - 1];
+                    dyRight = (y[count] - y[count - 1]) / hRight;
+                }
+                else
+                {
+                    hRight = x[i + 1] - x[i];
+                }
+
+                A[i, i] = 2.0 * (hLeft + hRight);
+                A[i, leftIndex] += hLeft;
+                A[i, rightIndex] += hRight;
+                rhs[i, 0] = 3.0 * (dyLeft * hRight + dyRight * hLeft);
+            }
+
+            Linalg.Matrix solution = new Linalg.LuDecomposition(A).Solve(rhs);
+            for (int i = 0; i < count; i++)
+            {
+                c[i] = solution[i, 0];
+            }
+            c[n - 1] = c[0];
+        }
     }
 
     public class CubicPeriodicInterpolation : CubicInterpolation
     {
         public CubicPeriodicInterpolation(double[] x, double[] y)
-            : base(x, y, false)
+            : base(x, y, true)
         { }
     }
 }

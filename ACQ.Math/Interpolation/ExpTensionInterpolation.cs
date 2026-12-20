@@ -196,7 +196,13 @@ namespace ACQ.Math.Interpolation
             double d1, d2, y11, y1, y2;
 
             p = new double[n]; // tension paramaters are for intervals between nodes, therefore there are n-1 of them 
-                        
+
+            if (n == 1)
+            {
+                p[0] = 0.0;
+                return;
+            }
+
             y11 = y[1];
             y1 = System.Math.Abs(y11);
             d1 = d[1] * dq[1];

@@ -59,10 +59,17 @@ namespace ACQ.Math.Interpolation
             //check that data is ordered           
             for (int i = 0; i < x.Length - 1; i++)
             {
-                if (x[i + 1] <= x[i])
+                if (Double.IsNaN(x[i]) || Double.IsInfinity(x[i]) ||
+                    Double.IsNaN(x[i + 1]) || Double.IsInfinity(x[i + 1]) ||
+                    x[i + 1] <= x[i])
                 {
-                    throw new ArgumentException("interpolation nodes should be ordered");
+                    throw new ArgumentException("interpolation nodes should be finite and ordered");
                 }
+            }
+
+            if (Double.IsNaN(x[x.Length - 1]) || Double.IsInfinity(x[x.Length - 1]))
+            {
+                throw new ArgumentException("interpolation nodes should be finite and ordered");
             }
 
 
@@ -143,10 +150,14 @@ namespace ACQ.Math.Interpolation
         {
             if (x == null || y == null)
             {
-                throw new ArgumentException("Interpolation arrays can not be null");
+                throw new ArgumentNullException("Interpolation arrays can not be null");
+            }
+            if (x.Length != y.Length)
+            {
+                throw new ArgumentException("Interpolation input and output arrays should have the same length");
             }
 
-            for (int i = 0; i < System.Math.Min(x.Length, y.Length); i++)
+            for (int i = 0; i < x.Length; i++)
             {
                 y[i] = Eval(x[i]);
             }
@@ -176,6 +187,11 @@ namespace ACQ.Math.Interpolation
 
         public Tuple<double, double> GetNode(int index)
         {
+            if (index < 0 || index >= m_x.Length)
+            {
+                throw new ArgumentOutOfRangeException("index");
+            }
+
             return new Tuple<double, double>(m_x[index], m_y[index]);
         }
 

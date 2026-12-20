@@ -96,7 +96,7 @@ namespace ACQ.Math.Linalg
 
                 // Compute multipliers.
 
-                if (j < rows & lu[j, j] != 0.0)
+                if (j < rows && lu[j, j] != 0.0)
                 {
                     for (int i = j + 1; i < rows; i++)
                     {
@@ -111,6 +111,11 @@ namespace ACQ.Math.Linalg
         {
             get
             {
+                if (m_lu.Rows != m_lu.Columns)
+                {
+                    return false;
+                }
+
                 for (int j = 0; j < m_lu.Columns; j++)
                 {
                     if (m_lu[j, j] == 0)
@@ -149,7 +154,7 @@ namespace ACQ.Math.Linalg
         public Matrix GetL()
         {
             int rows = m_lu.Rows;
-            int columns = m_lu.Columns;
+            int columns = rows >= m_lu.Columns ? m_lu.Columns : rows;
             Matrix L = new Matrix(rows, columns);
             for (int i = 0; i < rows; i++)
             {
@@ -169,7 +174,7 @@ namespace ACQ.Math.Linalg
         /// <summary>Return upper triangular factor U</summary>
         public Matrix GetU()
         {
-            int rows = m_lu.Rows;
+            int rows = m_lu.Rows >= m_lu.Columns ? m_lu.Columns : m_lu.Rows;
             int columns = m_lu.Columns;
             Matrix U = new Matrix(rows, columns);
             for (int i = 0; i < rows; i++)
@@ -183,7 +188,7 @@ namespace ACQ.Math.Linalg
                 }
             }
             return U;
-           
+
         }
 
         /// <summary>Returns the pivot permuation vector.</summary>
@@ -214,9 +219,14 @@ namespace ACQ.Math.Linalg
                 throw new ArgumentNullException("B");
             }
 
+            if (m_lu.Rows != m_lu.Columns)
+            {
+                throw new ArgumentException("LU decomposition must be square.", "A");
+            }
+
             if (B.Rows != m_lu.Rows)
             {
-                throw new ArgumentException("Invalid matrix dimensions.", "value");
+                throw new ArgumentException("Invalid matrix dimensions.", "B");
             }
 
             if (IsSingular)

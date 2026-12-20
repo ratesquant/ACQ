@@ -23,10 +23,21 @@ namespace ACQ.Excel
             [ExcelArgument(Description = "Array of Weights [optional]")] object w,
             [ExcelArgument(Description = "Ignore NA flag [optional] (default: false)")] object ignore_na)
         {
-            double[] x_input = ExcelHelper.CheckArray<double>(x); //TODO: we need to check that correspondance between x and w is preserved
-            double[] w_input = ExcelHelper.CheckArray<double>(w);
+            double[] x_input;
+            double[] w_input;
 
-            bool na_rm = ExcelHelper.CheckValue<bool>(ignore_na, false);            
+            if (w is object[,])
+            {
+                if (!ExcelHelper.CheckPairedArrays(x, w, out x_input, out w_input))
+                    return ExcelError.ExcelErrorValue;
+            }
+            else
+            {
+                x_input = ExcelHelper.CheckArray<double>(x);
+                w_input = ExcelHelper.CheckArray<double>(w);
+            }
+
+            bool na_rm = ExcelHelper.CheckValue<bool>(ignore_na, false);
 
             double result = ACQ.Math.Stats.Utils.WeightedMean(x_input, w_input, na_rm);
 
@@ -124,7 +135,7 @@ namespace ACQ.Excel
         {
             double[] array = ExcelHelper.CheckArray<double>(x); //it is a bit wasteful to create a new array, just to count number of numeric values, but it keeps code cleaner 
 
-            return array.Length;
+            return array == null ? 0 : array.Length;
         }
 
         /// <summary>

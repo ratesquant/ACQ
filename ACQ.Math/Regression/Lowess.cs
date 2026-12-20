@@ -96,7 +96,7 @@ namespace ACQ.Math.Regression
             bool unique = true;
             for (int i = 0; i < n - 1; i++)
             {
-                if (x[i + 1] == x[i]) //same values are allowed
+                if (x_in[i + 1] == x_in[i]) //same values are allowed
                 {
                     unique = false;
                     break;

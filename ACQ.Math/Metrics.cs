@@ -39,6 +39,8 @@ namespace ACQ.Math
                 result = 0;
                 for (int i = 0; i < actual.Length; i++)
                 {
+                    if (actual[i] == 0.0)
+                        return Double.NaN;
                     result += Abs(actual[i] - predicted[i]) / actual[i];
                 }
                 result = result / actual.Length;
@@ -89,8 +91,8 @@ namespace ACQ.Math
                 }
                 int n_neg = actual.Length - n_pos;
 
-                if (n_neg == 0)
-                    result = 1.0;
+                if (n_pos == 0 || n_neg == 0)
+                    result = Double.NaN;
                 else
                     result = (sum/n_pos - 0.5*(n_pos - 1)) / n_neg;
             }

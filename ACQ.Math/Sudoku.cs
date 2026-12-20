@@ -145,10 +145,16 @@ namespace ACQ.Math
         {
             get
             {
+                if (i < 0 || i >= m_size || j < 0 || j >= m_size)
+                    throw new ArgumentOutOfRangeException("i", "Sudoku index is outside the 9x9 grid.");
                 return m_grid[i, j];
             }
             set
             {
+                if (i < 0 || i >= m_size || j < 0 || j >= m_size)
+                    throw new ArgumentOutOfRangeException("i", "Sudoku index is outside the 9x9 grid.");
+                if (value < 0 || value > m_size)
+                    throw new ArgumentOutOfRangeException("value", "Sudoku digits must be between 0 and 9.");
                 m_grid[i, j] = value;
             }
         }
@@ -163,6 +169,9 @@ namespace ACQ.Math
 
         private static bool IsValid(int[,] grid)
         {
+            if (grid == null || grid.GetLength(0) != m_size || grid.GetLength(1) != m_size)
+                return false;
+
             int i, j, k, ii, jj;
             int[] digits = new int[m_size + 1];
 
@@ -172,7 +181,10 @@ namespace ACQ.Math
             {                
                 for (j = 0; j < m_size; j++)
                 {
-                    digits[grid[i, j]]++;
+                    int digit = grid[i, j];
+                    if (digit < 1 || digit > m_size)
+                        return false;
+                    digits[digit]++;
                 }
 
                 for (k = 1; k <= m_size; k++)
@@ -254,6 +266,9 @@ namespace ACQ.Math
         /// <returns></returns>
         public bool IsValid(int index_i, int index_j)
         {
+            if (index_i < 0 || index_i >= m_size || index_j < 0 || index_j >= m_size)
+                throw new ArgumentOutOfRangeException("index_i", "Sudoku index is outside the 9x9 grid.");
+
             bool bValid = true;
 
             if (m_grid[index_i, index_j] != 0)
@@ -347,7 +362,14 @@ namespace ACQ.Math
         }
 
         public static void Solve(int[,] grid, List<int[,]> vSolutions, int nMaxSol)
-        {            
+        {
+            if (grid == null || grid.GetLength(0) != m_size || grid.GetLength(1) != m_size)
+                throw new ArgumentException("The Sudoku grid must be 9x9.", "grid");
+            if (vSolutions == null)
+                throw new ArgumentNullException("vSolutions");
+            if (nMaxSol < 1)
+                throw new ArgumentOutOfRangeException("nMaxSol", "Maximum solutions must be at least 1.");
+
             vSolutions.Clear();
 
             bool allSoultionsFound = SolveRecursive(grid, vSolutions, nMaxSol);

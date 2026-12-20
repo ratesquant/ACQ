@@ -66,9 +66,14 @@ namespace ACQ.Math.Interpolation
 
         private static bool isSorted(double[] x)
         {
-            for (int i = 0; i < x.Length - 1; i++)
+            for (int i = 0; i < x.Length; i++)
             {
-                if (x[i + 1] <= x[i])
+                if (Double.IsNaN(x[i]) || Double.IsInfinity(x[i]))
+                {
+                    return false;
+                }
+
+                if (i > 0 && x[i] <= x[i - 1])
                 {
                     return false;
                 }

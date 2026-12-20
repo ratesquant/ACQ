@@ -57,6 +57,11 @@ namespace ACQ.Quant.Options
         
         public static double Price(double spot, double strike, double time, double rate, double dividend, double sigma, bool isCall)
         {
+            if (spot < 0.0 || strike < 0.0 || time < 0.0 || sigma < 0.0)
+                return Double.NaN;
+            if (time == 0.0)
+                return isCall ? Max(0.0, spot - strike) : Max(0.0, strike - spot);
+
             double K = strike;
             double S = spot;
             double t = time;

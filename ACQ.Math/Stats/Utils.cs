@@ -16,6 +16,9 @@ namespace ACQ.Math.Stats
        /// <returns></returns>
         public static double KahanSum(double[] x)
         {
+            if (x == null || x.Length == 0)
+                return Double.NaN;
+
             double dSum = x[0];
             double c = 0.0;
             double y, t;
@@ -193,6 +196,9 @@ namespace ACQ.Math.Stats
         /// <returns></returns>
         public static double Var(double[] x)
         {
+            if (x == null || x.Length == 0)
+                return Double.NaN;
+
             int n = x.Length;
 
             if (n == 1) return 0;
@@ -218,7 +224,14 @@ namespace ACQ.Math.Stats
         /// </summary>        
         public static void MeanAndVar(double[] x, out double mean, out double var)
         {
-            int count = 0;
+            if (x == null || x.Length == 0)
+            {
+                mean = Double.NaN;
+                var = Double.NaN;
+                return;
+            }
+
+            int count = 1;
             double alpha = x[0];
             double beta = 0;
             double temp;
@@ -231,7 +244,7 @@ namespace ACQ.Math.Stats
                 beta += i * temp * temp / count;
             }
             mean = alpha;
-            var = beta / (count - 1);
+            var = count > 1 ? beta / (count - 1) : 0.0;
         }
 
 
@@ -242,6 +255,9 @@ namespace ACQ.Math.Stats
         /// <returns></returns>
         public static double Skewness(double[] x)
         {
+            if (x == null || x.Length == 0)
+                return Double.NaN;
+
             int n = x.Length;
 
             if (n == 1) return Double.NaN;
@@ -274,6 +290,9 @@ namespace ACQ.Math.Stats
         /// <returns></returns>
         public static double Kurtosis(double[] x)
         {
+            if (x == null || x.Length == 0)
+                return Double.NaN;
+
             int n = x.Length;
 
             if (n == 1) return Double.NaN;
@@ -309,7 +328,10 @@ namespace ACQ.Math.Stats
         /// <returns></returns>
         public static double Moment(double[] x, int order)
         {
-            int n = x.Length;            
+            if (x == null || x.Length == 0)
+                return Double.NaN;
+
+            int n = x.Length;
 
             double dMoment, mean;
 
@@ -456,7 +478,7 @@ namespace ACQ.Math.Stats
                             y = w[i] - c_w;
                             t = sum_w + y;
 
-                            c = (t - sum_w) - y;
+                            c_w = (t - sum_w) - y;
                             sum_w = t;
                         }
                     }
@@ -489,6 +511,9 @@ namespace ACQ.Math.Stats
 
         public static double SumOfSquares(double[] x, double[] w = null)
         {
+            if (x == null || x.Length == 0)
+                return Double.NaN;
+
             double mean;
             double ssd = SumOfSquaredDev(x, w, out mean);
 

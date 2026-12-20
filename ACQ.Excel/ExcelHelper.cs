@@ -68,7 +68,8 @@ namespace ACQ.Excel
             else if (item is double)
             {
                 double float_number = (double) item;
-                if ((float_number - System.Math.Floor(float_number)) == 0)
+                if (float_number >= Int32.MinValue && float_number <= Int32.MaxValue &&
+                    (float_number - System.Math.Floor(float_number)) == 0)
                 {
                     result = (int)System.Math.Floor(float_number);
                     is_integer = true;
@@ -147,6 +148,45 @@ namespace ACQ.Excel
             }
 
             return result;
+        }
+
+        internal static bool CheckPairedArrays(object x, object w, out double[] xValues, out double[] wValues)
+        {
+            xValues = null;
+            wValues = null;
+
+            object[,] xArray = x as object[,];
+            object[,] wArray = w as object[,];
+
+            if (xArray == null || wArray == null)
+            {
+                return false;
+            }
+
+            if (xArray.GetLength(0) != wArray.GetLength(0) ||
+                xArray.GetLength(1) != wArray.GetLength(1))
+            {
+                return false;
+            }
+
+            var xList = new List<double>(xArray.Length);
+            var wList = new List<double>(wArray.Length);
+
+            for (int j = 0; j < xArray.GetLength(1); j++)
+            {
+                for (int i = 0; i < xArray.GetLength(0); i++)
+                {
+                    if (xArray[i, j] is double && wArray[i, j] is double)
+                    {
+                        xList.Add((double)xArray[i, j]);
+                        wList.Add((double)wArray[i, j]);
+                    }
+                }
+            }
+
+            xValues = xList.ToArray();
+            wValues = wList.ToArray();
+            return true;
         }
 
         internal static T CheckEnum<T>(object value, T defaultValue) where T : struct, IConvertible

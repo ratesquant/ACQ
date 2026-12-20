@@ -40,11 +40,7 @@ namespace ACQ.Math
 		{
 			get
 			{
-				// this check is required to capture the right phase of the wave
-				if (this.real >0)
-                    return System.Math.Atan(this.imag / this.real);
-				else
-                    return System.Math.Atan(this.imag / this.real) + System.Math.PI;
+				return System.Math.Atan2(this.imag, this.real);
 			}
 		}
 		public double R
@@ -209,8 +205,10 @@ namespace ACQ.Math
 		{
 			if (imag == 0)
 				return this.real.ToString();
-			else
+			else if (imag > 0)
 				return String.Format("({0}+{1}i)", real, imag);
+			else
+				return String.Format("({0}{1}i)", real, imag);
 		}
 
 		public string ToStringPolar() 
@@ -239,7 +237,7 @@ namespace ACQ.Math
 
         public override bool Equals(object o)
         {
-            return (o.GetType() == this.GetType()) ? (this == (Complex)o) : false;
+            return o is Complex && this == (Complex)o;
         }
 		#endregion
 	}

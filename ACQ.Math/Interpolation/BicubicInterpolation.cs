@@ -190,9 +190,9 @@ namespace ACQ.Math.Interpolation
                 double dx0 = x2[index2]     - x2[index2 - 1];
                 double dx1 = x2[index2 + 1] - x2[index2];
 
-                double dydx1_bot = dydx1(y, x1, index2 - 1, index1);
-                double dydx1_mid = dydx1(y, x1, index2, index1);
-                double dydx1_top = dydx1(y, x1, index2 + 1, index1);
+                double dydx1_bot = dydx1(y, x1, index1, index2 - 1);
+                double dydx1_mid = dydx1(y, x1, index1, index2);
+                double dydx1_top = dydx1(y, x1, index1, index2 + 1);
 
                 double dy0 = (dydx1_mid - dydx1_bot) / dx0;
                 double dy1 = (dydx1_top - dydx1_mid) / dx1;
