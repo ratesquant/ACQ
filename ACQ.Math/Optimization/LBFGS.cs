@@ -14,9 +14,7 @@ namespace ACQ.Math.Optimization
     {
         public double ftol;       // relative error desired in the sum of squares. 
                                   // |F(k+1)-F(k)| <= ftol*max{|F(k)|, |F(k+1)|, 1}
-        public double xtol;       // relative error between last two approximations. 
-                                  // The subroutine finishes its work if on iteration number k+1    the
-                                  // condition |X(k+1)-X(k)| <= xtol is fulfilled.
+        public double xtol;       // step tolerance: relative for LBFGS, absolute for LBFGSB.
         public double gtol;       // orthogonality desired between fvec and its derivs.
                                   // The subroutine finishes its work if the condition ||G|| < gtol  is
                                   // satisfied, where ||.|| means Euclidian norm, G - gradient, X -  current approximation.
@@ -407,9 +405,9 @@ namespace ACQ.Math.Optimization
                     subroutine finishes its work if on iteration  number  k+1  the
                     condition |F(k+1)-F(k)| <= EpsF*max{|F(k)|, |F(k+1)|, 1}    is
                     satisfied.
-            EpsX -  positive number which  defines  a  precision  of  search.  The
-                    subroutine finishes its work if on iteration number k+1    the
-                    condition |X(k+1)-X(k)| <= EpsX is fulfilled.
+            EpsX -  positive number which defines a relative step tolerance.
+                    LBFGS stops when ||X(k+1)-X(k)|| is at most EpsX times
+                    max(||X(k+1)||, ||X(k)||, 1).
             MaxIts- maximum number of iterations. If MaxIts=0, the number of
                     iterations is unlimited.
 
@@ -1280,9 +1278,8 @@ namespace ACQ.Math.Optimization
                         subroutine  finishes  its  work if on iteration number k+1
                         the condition |F(k+1)-F(k)| <= EpsF*max{|F(k)|, |F(k+1)|, 1}
                         is satisfied.
-            EpsX    -   positive number which defines a precision of  search.  The
-                        subroutine  finishes  its  work if on iteration number k+1
-                        the condition |X(k+1)-X(k)| <= EpsX is satisfied.
+            EpsX    -   positive number which defines the absolute step tolerance.
+                        The subroutine finishes when ||X(k+1)-X(k)|| <= EpsX.
             MaxIts  -   maximum number of iterations.
                         If MaxIts=0, the number of iterations is unlimited.
             NBD     -   constraint type. If NBD(i) is equal to:

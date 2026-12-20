@@ -76,6 +76,46 @@ namespace ACQ.Test
         }
 
         [TestMethod]
+        public void LBFGS_MinimizesNocedalExtendedRosenbrockBenchmark()
+        {
+            var control = new LBFGSControl
+            {
+                maxit = 5000,
+                ncorr = 7,
+                ftol = 1e-12,
+                xtol = 1e-10,
+                gtol = 1e-8
+            };
+            var lbfgs = new LBFGS((x, g) =>
+            {
+                Array.Clear(g, 0, g.Length);
+                double objective = 0.0;
+                for (int i = 0; i < x.Length; i += 2)
+                {
+                    double first = 1.0 - x[i];
+                    double second = 10.0 * (x[i + 1] - x[i] * x[i]);
+                    objective += first * first + second * second;
+                    g[i] = -2.0 * (x[i] * 20.0 * second + first);
+                    g[i + 1] = 20.0 * second;
+                }
+                return objective;
+            }, control) { Silent = true };
+            var initial = new double[10];
+            for (int i = 0; i < initial.Length; i += 2)
+            {
+                initial[i] = -1.2;
+                initial[i + 1] = 1.0;
+            }
+
+            double objectiveValue = lbfgs.Solve(initial);
+
+            for (int i = 0; i < initial.Length; i++)
+                Assert.AreEqual(1.0, initial[i], 1e-4);
+            Assert.AreEqual(0.0, objectiveValue, 1e-8);
+            Assert.IsTrue(control.IsSuccessful);
+        }
+
+        [TestMethod]
         public void LBFGS_StationaryInitialPointSucceedsWithoutStartingLineSearch()
         {
             int callbackCount = 0;
@@ -97,6 +137,31 @@ namespace ACQ.Test
             Assert.AreEqual(1, callbackCount);
             Assert.AreEqual(callbackCount, lbfgs.EvaluationCount);
             Assert.AreEqual(callbackCount, control.nfev);
+        }
+
+        [TestMethod]
+        public void LBFGS_UsesRelativeStepTolerance()
+        {
+            var control = new LBFGSControl
+            {
+                maxit = 10,
+                ftol = 0.0,
+                xtol = 0.01,
+                gtol = 0.0
+            };
+            var lbfgs = new LBFGS((x, g) =>
+            {
+                double difference = x[1] - 10.0;
+                g[0] = 0.0;
+                g[1] = 4.0 * difference * difference * difference;
+                return difference * difference * difference * difference;
+            }, control) { Silent = true };
+            var initial = new[] { 1000.0, 0.0 };
+
+            lbfgs.Solve(initial);
+
+            Assert.AreEqual(2, control.info);
+            Assert.AreEqual(1.0, initial[1], 1e-8);
         }
 
         [TestMethod]
@@ -201,6 +266,31 @@ namespace ACQ.Test
         }
 
         [TestMethod]
+        public void LBFGSB_ConvergesAtActiveLowerBound()
+        {
+            var control = new LBFGSControl
+            {
+                maxit = 100,
+                ftol = 1e-12,
+                xtol = 1e-12,
+                gtol = 1e-10
+            };
+            var lbfgsb = new LBFGSB((x, g) =>
+            {
+                double difference = x[0] + 2.0;
+                g[0] = 2.0 * difference;
+                return difference * difference;
+            }, control) { Silent = true };
+            var initial = new[] { 1.0 };
+
+            double objective = lbfgsb.Solve(initial, new[] { 0.0 }, new[] { 5.0 }, new[] { 2 });
+
+            Assert.AreEqual(0.0, initial[0]);
+            Assert.AreEqual(4.0, objective, 1e-8);
+            Assert.AreEqual(4, control.info);
+        }
+
+        [TestMethod]
         public void LBFGSB_StopsAfterConfiguredMaximumIterations()
         {
             var control = new LBFGSControl
@@ -234,6 +324,8 @@ namespace ACQ.Test
 
             Assert.ThrowsException<ArgumentNullException>(() =>
                 lbfgsb.Solve(new[] { 0.0 }, null, new[] { 1.0 }, new[] { 2 }));
+            Assert.ThrowsException<ArgumentNullException>(() =>
+                lbfgsb.Solve(null, new[] { 0.0 }, new[] { 1.0 }));
             Assert.ThrowsException<ArgumentException>(() =>
                 lbfgsb.Solve(new[] { 0.0 }, new[] { 2.0 }, new[] { 1.0 }, new[] { 2 }));
             Assert.ThrowsException<ArgumentOutOfRangeException>(() =>
